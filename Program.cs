@@ -62,6 +62,18 @@ Dictionary<string, int> LoadResults(string path)
     return results;
 }
 
+List<string> GetParticipantNames(Dictionary<string, int> results)
+{
+    List<string> names = new List<string>();
+
+    foreach (KeyValuePair<string, int> entry in results)
+    {
+        names.Add(entry.Key);
+    }
+
+    return names;
+}
+
 string dataDirectory = "data";
 string path = Path.Combine(dataDirectory, "results.json");
 
@@ -131,6 +143,21 @@ try
     Console.WriteLine($"Количество участников: {restored.Count}");
     PrintResults(restored);
     Console.WriteLine($"Журнал сохранён: {Path.GetFullPath(path)}");
+
+    List<string> names = GetParticipantNames(restored);
+    JsonSerializerOptions options = new JsonSerializerOptions
+    {
+        WriteIndented = true
+    };
+    string namesJson = JsonSerializer.Serialize(names, options);
+    string namesPath = Path.Combine(dataDirectory, "names.json");
+    File.WriteAllText(namesPath, namesJson, Encoding.UTF8);
+
+    List<string> namesRestored =
+        JsonSerializer.Deserialize<List<string>>(File.ReadAllText(namesPath, Encoding.UTF8))
+        ?? throw new JsonException("Ожидается массив имён");
+
+    Console.WriteLine($"Сохранено имён: {namesRestored.Count}");
 }
 catch (JsonException)
 {
